@@ -21,12 +21,12 @@ const ok = (c, m) => { if (!c) { console.log('❌', m); process.exitCode = 1; } 
   // set password
   await p.evaluate(() => App.pwForm());
   await p.fill('#pw1', '١٢٣٤'); await p.fill('#pw2', '1234'); await p.fill('#pwH', 'سنة الميلاد');
-  await p.click('#sheet >> text=💾 حفظ');
+  await p.click('#sheet >> button:has-text("حفظ")');
   ok(await p.evaluate(() => localStorage.p_pw && localStorage.p_pw !== '1234'), 'only hash stored');
   ok(await p.evaluate(() => App.isAdmin()), 'still admin right after setting');
   await p.evaluate(() => App.lock(true));
   ok(!(await p.evaluate(() => App.isAdmin())), 'locked');
-  ok((await p.textContent('#lockBtn')) === '🔒', 'lock icon shows 🔒');
+  ok(await p.$eval('#lockBtn', e => e.classList.contains('locked')), 'lock button shows locked');
   ok((await p.textContent('#mBody')).includes('مقفولة'), 'More tab hides admin settings');
   // blocked actions
   for (const f of ['payForm', 'expForm', 'units', 'feeForm', 'residents', 'notify', 'backup', 'pickBuilding']) {
@@ -41,8 +41,8 @@ const ok = (c, m) => { if (!c) { console.log('❌', m); process.exitCode = 1; } 
   await p.evaluate(() => App.go('smart')); await p.fill('#smartTxt', 'حصلت 300 من شقة 3'); await p.dispatchEvent('#smartTxt', 'input');
   await p.click('text=تأكيد وحفظ'); ok(await popOpen() && (await pays()) === 0, 'smart save asks, nothing saved');
   // wrong then right
-  await p.fill('#pwIn', '9999'); await p.click('text=🔓 دخول'); ok(await popOpen() && (await pays()) === 0, 'wrong password rejected');
-  await p.fill('#pwIn', '1234'); await p.click('text=🔓 دخول'); await p.waitForTimeout(100);
+  await p.fill('#pwIn', '9999'); await p.click('#pop button:has-text("دخول")'); ok(await popOpen() && (await pays()) === 0, 'wrong password rejected');
+  await p.fill('#pwIn', '1234'); await p.click('#pop button:has-text("دخول")'); await p.waitForTimeout(100);
   ok((await pays()) === 1, 'right password → pending action runs');
   ok(await p.evaluate(() => App.isAdmin()), 'unlocked');
   await p.evaluate(() => App.payForm()); ok(await sheetOpen(), 'unlocked → forms open directly');
