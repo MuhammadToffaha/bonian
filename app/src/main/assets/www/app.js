@@ -521,7 +521,7 @@
     render();
     if (App._upd) {
       const seen = String(N.getPref('seen', ''));
-      if (App._manual || seen !== String(App._upd.code)) showUpdate(false);
+      if (App._manual) showUpdate(false);   // otherwise silent: installed when you leave the app
     } else if (App._manual) toast('عندك أحدث نسخة ' + N.version());
     App._manual = false;
   }

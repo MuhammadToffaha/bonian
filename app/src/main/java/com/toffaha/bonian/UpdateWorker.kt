@@ -51,6 +51,19 @@ class UpdateWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx
 
     companion object {
         private const val PERIODIC = "bonian-daily"
+        /** Silent update right after the user leaves the app (at most once an hour). */
+        fun now(ctx: Context) {
+            if (!Prefs.auto(ctx)) return
+            val p = ctx.getSharedPreferences("silent-update", Context.MODE_PRIVATE)
+            if (System.currentTimeMillis() - p.getLong("at", 0) < 3_600_000) return
+            p.edit().putLong("at", System.currentTimeMillis()).apply()
+            val req = OneTimeWorkRequestBuilder<UpdateWorker>()
+                .setConstraints(Constraints.Builder()
+                    .setRequiredNetworkType(if (Prefs.wifi(ctx)) NetworkType.UNMETERED else NetworkType.CONNECTED).build())
+                .setInitialDelay(15, TimeUnit.SECONDS)
+                .build()
+            WorkManager.getInstance(ctx).enqueueUniqueWork("silent-update-now", ExistingWorkPolicy.KEEP, req)
+        }
         fun schedule(ctx: Context) {
             val req = PeriodicWorkRequestBuilder<UpdateWorker>(24, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder()

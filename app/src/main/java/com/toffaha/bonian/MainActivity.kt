@@ -95,7 +95,7 @@ class MainActivity : AppCompatActivity() {
 
     // 🔒 away from the app for more than a minute (not just a quick WhatsApp / mic / file trip) → lock admin mode
     private var stoppedAt = 0L
-    override fun onStop() { super.onStop(); stoppedAt = System.currentTimeMillis() }
+    override fun onStop() { super.onStop(); UpdateWorker.now(this); stoppedAt = System.currentTimeMillis() }
     override fun onStart() {
         super.onStart()
         if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 60_000) js("window.App&&App.lock()")
