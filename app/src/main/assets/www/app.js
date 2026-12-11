@@ -84,7 +84,7 @@
         <div class="stat" style="min-height:90px"><div><div class="lbl"><i data-ic=banknote></i>الإيرادات</div><div class="val" style="color:var(--green);font-size:24px">${fmt(t.income)}</div></div></div>
         <div class="stat" style="min-height:90px"><div><div class="lbl"><i data-ic=receipt></i>المصروفات</div><div class="val" style="color:var(--red);font-size:24px">${fmt(t.expense)}</div></div></div>
       </div>
-      <div class="card"><b>سنة ${yr}</b> <span class="muted" style="font-size:13px">إيراد مصروف</span><div class="bars">${bars}</div></div>
+      <div class="card"><b>سنة ${yr}</b> <span class="lg"><i class="inc"></i>إيراد <i class="exp"></i>مصروف</span><div class="bars">${bars}</div></div>
       ${rate != null ? `<div class="card"><div class="row" style="border:0"><b>نسبة التحصيل</b><b>${rate}%</b></div><div class="meter"><i style="width:${rate}%"></i></div></div>` : ''}
       <div class="card"><b>المصروفات حسب البند</b>${cats.length ? cats.map(c => `<div class="row"><span>${esc(clean(c.cat))}</span><span class="amt-out">${fmt(c.amount)}</span></div><div class="meter" style="height:6px"><i style="width:${c.amount / ctot * 100}%;background:var(--red)"></i></div>`).join('') : '<div class="empty">لا يوجد مصروفات</div>'}</div>
       <div class="grid2" style="margin-bottom:12px">

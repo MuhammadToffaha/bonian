@@ -28,6 +28,7 @@ import java.util.concurrent.Executors
 
 /** 🏢 بُنيان — building fees & expenses manager. UI = assets/www (HTML/JS), this class = native bridge "Bn". */
 class MainActivity : AppCompatActivity() {
+    private val bars = BarsBg(0, 0xFF9C4126.toInt(), 0xFFF5F5F3.toInt())
     private lateinit var web: WebView
     private val io = Executors.newSingleThreadExecutor()
 
@@ -50,7 +51,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         instance = this
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#F4F7FE")) }
+        val root = FrameLayout(this).apply { background = bars }
         web = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -70,8 +71,10 @@ class MainActivity : AppCompatActivity() {
         // Android 15 draws edge-to-edge: keep the page out of the status / nav bars.
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            bars.set(top = b.top)
             v.setPadding(b.left, b.top, b.right, b.bottom); WindowInsetsCompat.CONSUMED
         }
+        androidx.core.view.WindowCompat.getInsetsController(window, root).isAppearanceLightStatusBars = false
         web.loadUrl("file:///android_asset/www/index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -135,10 +138,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun getPref(k: String, d: String): String = Prefs.get(this@MainActivity, k, d)
         @JavascriptInterface fun setPref(k: String, v: String) = Prefs.set(this@MainActivity, k, v)
         @JavascriptInterface fun theme(dark: Boolean) = runOnUiThread {
-            val c = Color.parseColor(if (dark) "#0F1626" else "#F4F7FE")
-            (web.parent as FrameLayout).setBackgroundColor(c)
-            @Suppress("DEPRECATION") run { window.statusBarColor = c; window.navigationBarColor = c }
-            androidx.core.view.WindowCompat.getInsetsController(window, web).isAppearanceLightStatusBars = !dark
+            bars.set(page = Color.parseColor(if (dark) "#151618" else "#F5F5F3"))
+            androidx.core.view.WindowCompat.getInsetsController(window, web).apply { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = !dark }
         }
 
         @JavascriptInterface fun checkUpdate() = io.execute {
